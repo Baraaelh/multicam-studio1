@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:get/get.dart';
 import 'package:multicam_studio/core/services/clock_sync_service.dart';
@@ -11,6 +12,7 @@ import 'package:multicam_studio/features/admin/domain/usecases/create_session.da
 import 'package:multicam_studio/features/admin/domain/usecases/end_session.dart';
 import 'package:multicam_studio/features/admin/domain/usecases/watch_device_name.dart';
 import 'package:multicam_studio/features/admin/presentation/controllers/admin_controller.dart';
+import 'package:multicam_studio/features/admin/presentation/pages/admin_setup_page.dart';
 import 'package:multicam_studio/features/admin/presentation/services/render_service.dart';
 import 'package:multicam_studio/features/session/domain/entities/peer_connection_state.dart';
 import 'package:multicam_studio/features/session/domain/entities/peer_info.dart';
@@ -149,5 +151,23 @@ void main() {
 
     expect(admin.slots.map((s) => s.peerId), ['a', 'b', 'c', 'd']);
     expect(signaling.disconnected, isEmpty);
+  });
+
+  testWidgets('setup page fits a small phone: code on one line, Go Live visible',
+      (tester) async {
+    tester.view.physicalSize = const Size(360, 640);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    admin.session.value =
+        Session(sessionId: 's1-abcdef', adminId: admin.adminId, status: SessionStatus.waiting);
+    admin.sessionCode.value = '482917';
+
+    await tester.pumpWidget(const GetMaterialApp(home: AdminSetupPage()));
+    await tester.pumpAndSettle();
+
+    expect(tester.takeException(), isNull);
+    final code = find.text('482 917');
+    expect(tester.getSize(code).height, lessThan(80));
+    expect(find.text('Go Live').hitTestable(), findsOneWidget);
   });
 }
