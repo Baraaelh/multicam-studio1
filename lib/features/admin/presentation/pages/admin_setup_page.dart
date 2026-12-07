@@ -33,11 +33,17 @@ class AdminSetupPage extends GetView<AdminController> {
         final s = controller.session.value;
         return Column(
           children: [
-            if (s == null)
-              _CreateSessionBanner(controller: controller)
-            else
-              _SessionCodeCard(controller: controller),
-            const Spacer(),
+            // Scrolls on short phones so Go Live stays visible below.
+            Expanded(
+              child: SingleChildScrollView(
+                child: SizedBox(
+                  width: double.infinity,
+                  child: s == null
+                      ? _CreateSessionBanner(controller: controller)
+                      : _SessionCodeCard(controller: controller),
+                ),
+              ),
+            ),
             _BottomActions(controller: controller),
           ],
         );
@@ -110,13 +116,18 @@ class _SessionCodeCard extends StatelessWidget {
                 borderRadius: BorderRadius.circular(16),
                 border: Border.all(color: Colors.white12),
               ),
-              child: Text(
-                formatted,
-                style: const TextStyle(
-                  color: Colors.white,
-                  fontSize: 52,
-                  fontWeight: FontWeight.bold,
-                  letterSpacing: 10,
+              // Shrinks on narrow phones instead of wrapping onto two lines.
+              child: FittedBox(
+                fit: BoxFit.scaleDown,
+                child: Text(
+                  formatted,
+                  maxLines: 1,
+                  style: const TextStyle(
+                    color: Colors.white,
+                    fontSize: 52,
+                    fontWeight: FontWeight.bold,
+                    letterSpacing: 10,
+                  ),
                 ),
               ),
             ),
@@ -139,8 +150,11 @@ class _SessionCodeCard extends StatelessWidget {
               ),
             ),
             const SizedBox(height: 20),
-            Row(
-              mainAxisAlignment: MainAxisAlignment.center,
+            // Wraps to two lines on narrow phones or with large text.
+            Wrap(
+              alignment: WrapAlignment.center,
+              spacing: 12,
+              runSpacing: 8,
               children: [
                 FilledButton.icon(
                   onPressed: controller.shareCode,
@@ -150,7 +164,6 @@ class _SessionCodeCard extends StatelessWidget {
                     minimumSize: const Size(140, 44),
                   ),
                 ),
-                const SizedBox(width: 12),
                 OutlinedButton.icon(
                   onPressed: controller.copyCode,
                   icon: const Icon(Icons.copy, size: 18),
